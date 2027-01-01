@@ -45,7 +45,10 @@ function ExplorePage() {
       .slice(0, 3 - activeTournaments.length),
   ];
   const athletes = db.athletes
-    .filter((item) => isAthletePubliclyDiscoverable(item) && item.verificationStatus === "VERIFIED")
+    .filter(
+      (item) =>
+        isAthletePubliclyDiscoverable(db, item) && item.verificationStatus === "VERIFIED",
+    )
     .slice(0, 3);
   const sports = db.sports.slice(0, 6);
   const organizers = db.organizers.slice(0, 3);
@@ -123,11 +126,18 @@ function ExplorePage() {
               </Link>
             }
           />
-          <div className="grid gap-4 md:grid-cols-3">
-            {tournaments.map((item) => (
-              <TournamentCard key={item.id} tournament={item} />
-            ))}
-          </div>
+          {tournaments.length ? (
+            <div className="grid gap-4 md:grid-cols-3">
+              {tournaments.map((item) => (
+                <TournamentCard key={item.id} tournament={item} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No tournaments are live yet"
+              description="Check back soon for upcoming competitions across Indore."
+            />
+          )}
         </section>
         <section className="mt-16">
           <SectionHeading
@@ -143,11 +153,18 @@ function ExplorePage() {
               </Link>
             }
           />
-          <div className="grid gap-4 md:grid-cols-3">
-            {athletes.map((item) => (
-              <AthleteCard key={item.id} athlete={item} />
-            ))}
-          </div>
+          {athletes.length ? (
+            <div className="grid gap-4 md:grid-cols-3">
+              {athletes.map((item) => (
+                <AthleteCard key={item.id} athlete={item} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No verified athletes listed yet"
+              description="New verified athlete profiles will appear here as they join the network."
+            />
+          )}
         </section>
         <section className="mt-16">
           <SectionHeading

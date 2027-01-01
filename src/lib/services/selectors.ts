@@ -6,7 +6,7 @@ import type {
   Tournament,
   TournamentStatus,
 } from "@/types";
-import { ageFromDob } from "@/lib/format";
+import { canViewProfile } from "@/lib/services/relationships";
 
 export function athleteById(db: Database, id: string) {
   return db.athletes.find((a) => a.id === id);
@@ -36,9 +36,8 @@ export function recordsOfAthlete(db: Database, athleteId: string): CollegeRecord
 export function publicRecordsOfAthlete(db: Database, athleteId: string): CollegeRecord[] {
   return recordsOfAthlete(db, athleteId).filter((r) => r.status === "ADMIN_VERIFIED");
 }
-export function isAthletePubliclyDiscoverable(athlete: Athlete) {
-  const age = ageFromDob(athlete.dateOfBirth);
-  return age !== null && age >= 18;
+export function isAthletePubliclyDiscoverable(db: Database, athlete: Athlete) {
+  return canViewProfile(db, null, athlete.userId);
 }
 export function pendingCollegeRecords(db: Database, collegeId: string) {
   return recordsOfCollege(db, collegeId).filter((r) => r.status === "SUBMITTED");
@@ -161,7 +160,7 @@ export interface AthleteFilters {
 
 export function searchAthletes(db: Database, f: AthleteFilters): Athlete[] {
   return db.athletes
-    .filter(isAthletePubliclyDiscoverable)
+    .filter((athlete) => isAthletePubliclyDiscoverable(db, athlete))
     .filter((a) => (f.sportId ? a.primarySport === f.sportId : true))
     .filter((a) => (f.cityId ? a.cityId === f.cityId : true))
     .filter((a) => (f.ageCategory ? a.ageCategory === f.ageCategory : true))

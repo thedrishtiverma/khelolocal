@@ -7,7 +7,6 @@ import { NetworkHero } from "@/components/shared/NetworkHero";
 import { Input } from "@/components/ui/input";
 import { useKhelo } from "@/lib/services/store";
 import { isAthletePubliclyDiscoverable } from "@/lib/services/selectors";
-import { canViewProfile } from "@/lib/services/relationships";
 
 export const Route = createFileRoute("/athletes")({
   head: () => ({
@@ -30,12 +29,11 @@ function AthletesPage() {
   const [institution, setInstitution] = useState("");
   const [age, setAge] = useState("");
   const [verified, setVerified] = useState(false);
+  const publicAthletes = db.athletes.filter((athlete) => isAthletePubliclyDiscoverable(db, athlete));
   const results = useMemo(
     () =>
-      db.athletes.filter(
+      publicAthletes.filter(
         (a) =>
-          isAthletePubliclyDiscoverable(a) &&
-          canViewProfile(db, null, a.userId) &&
           (a.name.toLowerCase().includes(query.toLowerCase()) ||
             a.primarySport.toLowerCase().includes(query.toLowerCase()) ||
             a.collegeName?.toLowerCase().includes(query.toLowerCase())) &&
@@ -45,12 +43,12 @@ function AthletesPage() {
           (!age || a.ageCategory === age) &&
           (!verified || a.verificationStatus === "VERIFIED"),
       ),
-    [db, query, sport, position, institution, age, verified],
+    [publicAthletes, query, sport, position, institution, age, verified],
   );
   const select = "h-10 rounded-md border border-input bg-background px-3 text-sm font-medium";
-  const positions = Array.from(new Set(db.athletes.map((a) => a.positionGroup)));
+  const positions = Array.from(new Set(publicAthletes.map((a) => a.positionGroup)));
   const institutions = Array.from(
-    new Set(db.athletes.map((a) => a.collegeName).filter(Boolean)),
+    new Set(publicAthletes.map((a) => a.collegeName).filter(Boolean)),
   ) as string[];
   return (
     <div>
@@ -132,7 +130,7 @@ function AthletesPage() {
           </select>
           <select className={select} value={age} onChange={(e) => setAge(e.target.value)}>
             <option value="">Age group</option>
-            {Array.from(new Set(db.athletes.map((a) => a.ageCategory))).map((item) => (
+            {Array.from(new Set(publicAthletes.map((a) => a.ageCategory))).map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>

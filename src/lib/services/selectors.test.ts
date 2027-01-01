@@ -1,6 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { createSeedDatabase } from "@/data/seed";
-import { effectiveTournamentStatus, searchTournaments } from "./selectors";
+import {
+  effectiveTournamentStatus,
+  isAthletePubliclyDiscoverable,
+  searchTournaments,
+} from "./selectors";
+
+describe("athlete discovery selectors", () => {
+  it("includes only active, public adult athlete profiles", () => {
+    const database = createSeedDatabase();
+    const athlete = database.athletes[0];
+    if (!athlete) throw new Error("Seed data must include an athlete");
+    const profile = database.users.find((user) => user.id === athlete.userId);
+    if (!profile) throw new Error("Seed athlete must have a profile");
+
+    athlete.dateOfBirth = "2000-01-01";
+    profile.profileVisibility = "public";
+    expect(isAthletePubliclyDiscoverable(database, athlete)).toBe(true);
+
+    profile.profileVisibility = "private";
+    expect(isAthletePubliclyDiscoverable(database, athlete)).toBe(false);
+
+    profile.profileVisibility = "public";
+    athlete.dateOfBirth = "2012-01-01";
+    expect(isAthletePubliclyDiscoverable(database, athlete)).toBe(false);
+  });
+});
 
 describe("tournament selectors", () => {
   it("does not include drafts in public tournament searches", () => {

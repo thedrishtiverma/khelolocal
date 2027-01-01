@@ -59,7 +59,7 @@ export function canViewProfile(
   const target = db.users.find((user) => user.id === targetProfileId && user.isActive);
   if (!target) return false;
   if (viewerProfileId === targetProfileId) return true;
-  if (!viewerProfileId || isProfileBlocked(db, viewerProfileId, targetProfileId)) return false;
+  if (viewerProfileId && isProfileBlocked(db, viewerProfileId, targetProfileId)) return false;
 
   if (target.role === "ATHLETE") {
     const athlete = db.athletes.find((item) => item.userId === targetProfileId);
@@ -69,6 +69,7 @@ export function canViewProfile(
   }
 
   const visibility = target.profileVisibility ?? "private";
+  if (!viewerProfileId) return visibility === "public";
   if (visibility === "public") return true;
   return visibility === "network" && areProfilesConnected(db, viewerProfileId, targetProfileId);
 }

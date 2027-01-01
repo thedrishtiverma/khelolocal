@@ -270,12 +270,13 @@ export function KheloProvider({ children }: { children: ReactNode }) {
       const client = getSupabaseClientIfConfigured();
       if (client) {
         if (!password) return null;
+        const normalizedEmail = email.trim().toLowerCase();
         const { data, error } = await client.auth.signInWithPassword({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
         });
 
-        if (error) {
+        if (error || !data.user) {
           return null;
         }
 
