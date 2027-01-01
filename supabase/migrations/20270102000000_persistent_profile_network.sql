@@ -310,7 +310,7 @@ $$;
 create or replace function public.mark_profile_notification_read(p_notification_id uuid)
 returns void language plpgsql security definer
 set search_path = pg_catalog, public
-as $
+as $network$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
@@ -321,12 +321,12 @@ begin
   where id = p_notification_id and recipient_profile_id = auth.uid();
   if not found then raise exception 'Notification not found'; end if;
 end;
-$;
+$network$;
 
 create or replace function public.mark_all_profile_notifications_read()
 returns void language plpgsql security definer
 set search_path = pg_catalog, public
-as $
+as $network$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
@@ -336,7 +336,7 @@ begin
   set read_at = now()
   where recipient_profile_id = auth.uid() and read_at is null;
 end;
-$;
+$network$;
 
 revoke all on function public.profile_network_blocked(uuid,uuid) from public, anon, authenticated;
 revoke all on function public.request_profile_connection(uuid,text) from public, anon;
