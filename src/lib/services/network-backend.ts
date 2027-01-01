@@ -79,25 +79,40 @@ export function parseDiscoveryIntent(query: string): DiscoveryIntent {
 export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]> {
   const term = search.trim();
   const intent = parseDiscoveryIntent(term);
-  const genericPattern = term ? `%${term.replace(/[\\\\%_,.()*]/g, " ")}%` : "%";
-  const sportPattern = intent.sport ? `%${intent.sport}%` : genericPattern;
-  const cityPattern = intent.city ? `%${intent.city}%` : genericPattern;
-  const [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities] = await Promise.all([
+  const genericPattern = term ? "%" + term.replace(/[\\%_,.()*]/g, " ") + "%" : "%";
+  const sportPattern = intent.sport ? "%" + intent.sport + "%" : genericPattern;
+  const cityPattern = intent.city ? "%" + intent.city + "%" : genericPattern;
+  const [
+    athleteNames, athleteSports, athleteCities, coachesByName, coachesBySport,
+    coachesByCity, profiles, organizerNames, organizerCities,
+    institutionNames, institutionCities,
+  ] = await Promise.all([
     client.from("athlete_directory").select("*").ilike("name", genericPattern).limit(30),
     client.from("athlete_directory").select("*").ilike("primary_sport", sportPattern).limit(40),
     client.from("athlete_directory").select("*").ilike("city", cityPattern).limit(40),
+    client.from("coach_directory").select("*").ilike("name", genericPattern).limit(20),
+    client.from("coach_directory").select("*").ilike("primary_sport", sportPattern).limit(20),
+    client.from("coach_directory").select("*").ilike("city", cityPattern).limit(20),
     client.from("profile_directory").select("*").ilike("name", genericPattern).limit(30),
-    client.from("organizer_directory").select("*").or(`name.ilike.${genericPattern},organization_name.ilike.${genericPattern}`).limit(20),
+    client.from("organizer_directory").select("*").or("name.ilike." + genericPattern + ",organization_name.ilike." + genericPattern).limit(20),
     client.from("organizer_directory").select("*").ilike("city", cityPattern).limit(20),
-    client.from("institution_directory").select("*").or(`name.ilike.${genericPattern},institution_name.ilike.${genericPattern}`).limit(20),
+    client.from("institution_directory").select("*").or("name.ilike." + genericPattern + ",institution_name.ilike." + genericPattern).limit(20),
     client.from("institution_directory").select("*").ilike("city", cityPattern).limit(20),
   ]);
-  const results = [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities];
+  const results = [
+    athleteNames, athleteSports, athleteCities, coachesByName, coachesBySport,
+    coachesByCity, profiles, organizerNames, organizerCities,
+    institutionNames, institutionCities,
+  ];
   const errors = results.map((result) => result.error).filter(Boolean);
   if (errors[0]) throw errors[0];
 
   const athleteRows = new Map(
     [...(athleteNames.data ?? []), ...(athleteSports.data ?? []), ...(athleteCities.data ?? [])]
+      .map((row) => [row.id, row] as const),
+  );
+  const coachRows = new Map(
+    [...(coachesByName.data ?? []), ...(coachesBySport.data ?? []), ...(coachesByCity.data ?? [])]
       .map((row) => [row.id, row] as const),
   );
   const organizerRows = new Map(
@@ -114,8 +129,15 @@ export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]>
     (!intent.sport || row.sport.toLowerCase().includes(intent.sport)) &&
     (!intent.city || row.city.toLowerCase().includes(intent.city)),
   );
+  const coachPeople = Array.from(coachRows.values(), (row) =>
+    person(row, "COACH", [row.primary_sport, row.coaching_role].filter(Boolean).join(" · ")),
+  ).filter((row) =>
+    (!intent.sport || row.sport.toLowerCase().includes(intent.sport)) &&
+    (!intent.city || row.city.toLowerCase().includes(intent.city)),
+  );
   const rows: NetworkPerson[] = [
     ...athletePeople,
+    ...coachPeople,
     ...(profiles.data ?? []).map((row) =>
       person(row, String(row.role ?? "MEMBER").toUpperCase(), "KheloLocal member"),
     ),
