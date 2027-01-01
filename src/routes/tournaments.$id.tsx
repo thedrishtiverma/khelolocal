@@ -355,7 +355,7 @@ function TournamentDetails() {
                       <ul className="mt-3 space-y-1 text-sm">
                         {team.players.map((pid) => {
                           const a = db.athletes.find((x) => x.id === pid);
-                          if (!a || !isAthletePubliclyDiscoverable(a)) return null;
+                          if (!a || !isAthletePubliclyDiscoverable(db, a)) return null;
                           return (
                             <li key={pid}>
                               <Link
@@ -434,7 +434,7 @@ function TournamentDetails() {
                       return (
                         performance.matchId === m.id &&
                         athlete !== undefined &&
-                        isAthletePubliclyDiscoverable(athlete)
+                        isAthletePubliclyDiscoverable(db, athlete)
                       );
                     });
                     return (

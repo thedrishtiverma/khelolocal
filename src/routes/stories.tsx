@@ -24,7 +24,7 @@ function StoriesPage() {
   const { db } = useKhelo();
   const featuredAthlete = db.athletes.find(
     (athlete) =>
-      isAthletePubliclyDiscoverable(athlete) && athlete.verificationStatus === "VERIFIED",
+      isAthletePubliclyDiscoverable(db, athlete) && athlete.verificationStatus === "VERIFIED",
   );
   const featuredTournament =
     db.tournaments

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, Building2, MapPin, Trophy, Users } from "lucide-react";
 import { AthleteCard } from "@/components/athlete/AthleteCard";
-import { Page, SectionHeading } from "@/components/shared/Bits";
+import { EmptyState, Page, SectionHeading } from "@/components/shared/Bits";
 import { NetworkHero } from "@/components/shared/NetworkHero";
 import { SportIcon } from "@/components/shared/SportIcon";
 import { TournamentCard } from "@/components/tournament/TournamentCard";

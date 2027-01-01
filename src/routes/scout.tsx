@@ -23,14 +23,14 @@ function ScoutDashboard() {
   const saved = db.athletes
     .filter(
       (athlete) =>
-        isAthletePubliclyDiscoverable(athlete) &&
+        isAthletePubliclyDiscoverable(db, athlete) &&
         savedIds.has(athlete.userId) &&
         canViewProfile(db, currentUser?.id ?? null, athlete.userId),
     )
     .slice(0, 3);
   const verified = db.athletes.filter(
     (athlete) =>
-      isAthletePubliclyDiscoverable(athlete) && athlete.verificationStatus === "VERIFIED",
+      isAthletePubliclyDiscoverable(db, athlete) && athlete.verificationStatus === "VERIFIED",
   );
 
   if (!currentUser || currentUser.role !== "SCOUT") {

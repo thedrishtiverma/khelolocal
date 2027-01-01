@@ -62,7 +62,7 @@ function AthletePublicProfile() {
     );
   }
 
-  if (!isAthletePubliclyDiscoverable(athlete)) {
+  if (!isAthletePubliclyDiscoverable(db, athlete)) {
     return (
       <Page>
         <EmptyState

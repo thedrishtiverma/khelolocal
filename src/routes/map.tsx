@@ -46,7 +46,7 @@ function SportsMapPage() {
       (filter === "ALL" || record.kind === filter),
   );
   const tournaments = db.tournaments;
-  const athletes = db.athletes.filter(isAthletePubliclyDiscoverable);
+  const athletes = db.athletes.filter((athlete) => isAthletePubliclyDiscoverable(db, athlete));
   const organizers = db.organizers;
 
   return (

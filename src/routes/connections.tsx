@@ -12,28 +12,44 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { EmptyState, Initials, Page, SectionHeading, Stat } from "@/components/shared/Bits";
+import { EmptyState, Initials, Page, Stat } from "@/components/shared/Bits";
 import { formatDate } from "@/lib/format";
 import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { useKhelo } from "@/lib/services/store";
-import {
-  areProfilesConnected,
-  canViewProfile,
-  isProfileBlocked,
-} from "@/lib/services/relationships";
+import { areProfilesConnected, canViewProfile } from "@/lib/services/relationships";
 
 type NetworkTab =
-  "requests" | "sent" | "connections" | "following" | "followers" | "saved" | "blocked";
+  | "requests"
+  | "sent"
+  | "connections"
+  | "following"
+  | "followers"
+  | "saved"
+  | "blocked";
 
-const TABS: { id: NetworkTab; label: string }[] = [
-  { id: "requests", label: "Requests" },
-  { id: "sent", label: "Sent" },
-  { id: "connections", label: "Connections" },
-  { id: "following", label: "Following" },
-  { id: "followers", label: "Followers" },
-  { id: "saved", label: "Saved" },
-  { id: "blocked", label: "Blocked" },
+const TABS: { id: NetworkTab; label: string; icon: LucideIcon }[] = [
+  { id: "requests", label: "Requests", icon: UserRoundPlus },
+  { id: "sent", label: "Sent", icon: Send },
+  { id: "connections", label: "Connections", icon: UsersRound },
+  { id: "following", label: "Following", icon: UserRoundCheck },
+  { id: "followers", label: "Followers", icon: UserRound },
+  { id: "saved", label: "Saved", icon: Bookmark },
+  { id: "blocked", label: "Blocked", icon: Ban },
 ];
+
+function NetworkHeader({ subtitle }: { subtitle: string }) {
+  return (
+    <section className="surface-panel rounded-xl p-6 sm:p-8">
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-surface-foreground/60">
+        Your sports network
+      </p>
+      <h1 className="mt-2 font-display text-4xl font-black uppercase leading-none sm:text-5xl">
+        My network<span className="text-lime">.</span>
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-surface-foreground/70">{subtitle}</p>
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/connections")({
   head: () => ({
@@ -42,29 +58,16 @@ export const Route = createFileRoute("/connections")({
       {
         name: "description",
         content: "Manage your connection requests, relationships and saved profiles.",
-  const TABS: { id: NetworkTab; label: string; icon: LucideIcon }[] = [
-    { id: "requests", label: "Requests", icon: UserRoundPlus },
-    { id: "sent", label: "Sent", icon: Send },
-    { id: "connections", label: "Connections", icon: UsersRound },
-    { id: "following", label: "Following", icon: UserRoundCheck },
-    { id: "followers", label: "Followers", icon: UserRound },
-    { id: "saved", label: "Saved", icon: Bookmark },
-    { id: "blocked", label: "Blocked", icon: Ban },
+      },
+    ],
+  }),
+  component: ConnectionsPage,
+});
+
+function ConnectionsPage() {
+  const {
     db,
     currentUser,
-  function NetworkHeader({ subtitle }: { subtitle: string }) {
-    return (
-      <section className="surface-panel rounded-xl p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-surface-foreground/60">
-          Your sports network
-        </p>
-        <h1 className="mt-2 font-display text-4xl font-black uppercase leading-none sm:text-5xl">
-          My network<span className="text-lime">.</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-surface-foreground/70">{subtitle}</p>
-      </section>
-    );
-  }
     respondToProfileConnection,
     cancelProfileConnection,
     removeProfileConnection,
@@ -82,7 +85,7 @@ export const Route = createFileRoute("/connections")({
   if (!currentUser) {
     return (
       <Page>
-        <SectionHeading compact eyebrow="Your sports network" title="My network" />
+        <NetworkHeader subtitle="Keep up with athletes, coaches and teams across your local sports community." />
         <EmptyState
           title="Sign in to manage your network"
           description="Use a demo account to try following profiles, connection requests and saved athletes."
@@ -100,7 +103,7 @@ export const Route = createFileRoute("/connections")({
   const incoming = requests.filter(
     (request) => request.recipientProfileId === actorId && request.status === "PENDING",
   );
-          <NetworkHeader subtitle="Keep up with athletes, coaches and teams across your local sports community." />
+  const sent = requests.filter(
     (request) => request.requesterProfileId === actorId && request.status === "PENDING",
   );
   const myConnections = connections
@@ -120,6 +123,16 @@ export const Route = createFileRoute("/connections")({
   const blocked = blocks
     .filter((item) => item.blockerProfileId === actorId)
     .map((item) => item.blockedProfileId);
+
+  const tabCounts: Record<NetworkTab, number> = {
+    requests: incoming.length,
+    sent: sent.length,
+    connections: myConnections.length,
+    following: following.length,
+    followers: followers.length,
+    saved: savedProfiles.length,
+    blocked: blocked.length,
+  };
 
   const notifyAction = (action: () => void, message: string) => {
     try {
@@ -155,7 +168,7 @@ export const Route = createFileRoute("/connections")({
   ) => {
     if (!profileIds.length) return <EmptyState title="Nothing here yet." />;
     return (
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {profileIds.map((profileId) => (
           <li key={profileId} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap">
             <Initials name={profileName(profileId)} className="size-11" />
@@ -173,10 +186,10 @@ export const Route = createFileRoute("/connections")({
     );
   };
 
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+  const renderRequests = (items: typeof requests, incomingRequests: boolean) => {
     if (!items.length) return <EmptyState title="No pending requests." />;
     return (
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {items.map((request) => {
           const profileId = incomingRequests
             ? request.requesterProfileId
@@ -194,7 +207,7 @@ export const Route = createFileRoute("/connections")({
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-2">
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                {profileLink(profileId)}
                 {incomingRequests ? (
                   <>
                     <Button
@@ -243,7 +256,7 @@ export const Route = createFileRoute("/connections")({
   if (isSupabaseConfigured()) {
     return (
       <Page>
-        <SectionHeading compact eyebrow="Your sports network" title="My network" />
+        <NetworkHeader subtitle="Your profile relationships are managed here." />
         <EmptyState
           title="Network actions are temporarily paused"
           description="The hosted relationship schema must be confirmed before these actions can safely persist. Your account data has not been replaced by demo data."
@@ -254,52 +267,50 @@ export const Route = createFileRoute("/connections")({
 
   return (
     <Page className="py-10 sm:py-14">
-      <SectionHeading
-        compact
-        eyebrow="Your sports network"
-        title="My network"
-        subtitle="Manage your profile relationships. Demo changes are stored locally in this browser."
-      />
-      <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat value={myConnections.length} label="Connections" />
-        <Stat value={followers.length} label="Followers" />
-        <Stat value={following.length} label="Following" />
-        <Stat value={incoming.length + sent.length} label="Pending requests" />
+      <NetworkHeader subtitle="Manage your profile relationships. Demo changes are stored locally in this browser." />
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat
+          value={myConnections.length}
+          label="Connections"
+          className="rounded-lg border border-border bg-card px-4 py-4"
+        />
+        <Stat
+          value={followers.length}
+          label="Followers"
+          className="rounded-lg border border-border bg-card px-4 py-4"
+        />
+        <Stat
+          value={following.length}
+          label="Following"
+          className="rounded-lg border border-border bg-card px-4 py-4"
+        />
+        <Stat
+          value={incoming.length + sent.length}
+          label="Pending requests"
+          className="rounded-lg border border-border bg-card px-4 py-4"
+        />
       </div>
 
-      <div className="mt-8 border-b border-border">
-        <nav className="flex gap-2 overflow-x-auto" aria-label="Network sections">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-        <NetworkHeader
-          subtitle="Manage your profile relationships. Demo changes are stored locally in this browser."
-                  ? "border-lime text-foreground"
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat value={myConnections.length} label="Connections" className="rounded-lg border border-border bg-card px-4 py-4" />
-          <Stat value={followers.length} label="Followers" className="rounded-lg border border-border bg-card px-4 py-4" />
-          <Stat value={following.length} label="Following" className="rounded-lg border border-border bg-card px-4 py-4" />
-          <Stat value={incoming.length + sent.length} label="Pending requests" className="rounded-lg border border-border bg-card px-4 py-4" />
-            </button>
-          ))}
-        <div className="mt-8">
-          <nav
-            className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
-            aria-label="Network sections"
-          >
-
-      <section className="mt-6">
-        {tab === "requests" ? renderRequests(incoming, true) : null}
-        {tab === "sent" ? renderRequests(sent, false) : null}
-        {tab === "connections"
-          ? renderProfiles(myConnections, (profileId) => (
+      <div className="mt-8">
+        <nav
+          className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
+          aria-label="Network sections"
+        >
+          {TABS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={tab === item.id ? "page" : undefined}
+                onClick={() => setTab(item.id)}
                 className={`flex shrink-0 items-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${
-                size="sm"
+                  tab === item.id
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  notifyAction(() => removeProfileConnection(profileId), "Connection removed")
-                }
-                <item.icon className="size-4" aria-hidden="true" />
+                }`}
+              >
+                <Icon className="size-4" aria-hidden="true" />
                 <span>{item.label}</span>
                 {tabCounts[item.id] > 0 ? (
                   <span
@@ -312,6 +323,25 @@ export const Route = createFileRoute("/connections")({
                     {tabCounts[item.id]}
                   </span>
                 ) : null}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <section className="mt-6">
+        {tab === "requests" ? renderRequests(incoming, true) : null}
+        {tab === "sent" ? renderRequests(sent, false) : null}
+        {tab === "connections"
+          ? renderProfiles(myConnections, (profileId) => (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  notifyAction(() => removeProfileConnection(profileId), "Connection removed")
+                }
+              >
+                Remove
               </Button>
             ))
           : null}

@@ -26,7 +26,7 @@ function SportHub() {
   const name = db.sports.find((item) => item.id === sport)?.name ?? titleFor(sport);
   const tournaments = db.tournaments.filter((item) => item.sportId === sport);
   const athletes = db.athletes.filter(
-    (item) => item.primarySport === sport && isAthletePubliclyDiscoverable(item),
+    (item) => item.primarySport === sport && isAthletePubliclyDiscoverable(db, item),
   );
   const teams = db.teams.filter((item) => item.sportId === sport);
   const organizers = db.organizers.filter((item) =>
