@@ -251,10 +251,7 @@ export function PersistentNetwork() {
 
   const requestFor = (id: string) => sent.find((request) => request.recipient_profile_id === id);
   const connectionFor = (id: string) =>
-    accepted.find(
-      (request) =>
-        request.requester_profile_id === id || request.recipient_profile_id === id,
-    );
+    accepted.find((request) => request.requester_profile_id === id || request.recipient_profile_id === id);
 
   return (
     <Page className="py-8 sm:py-12">
@@ -402,9 +399,7 @@ export function PersistentNetwork() {
                           )
                         }
                       >
-                        <Bookmark
-                          className={"size-4 " + (isSaved ? "fill-current" : "")}
-                        />
+                        <Bookmark className={"size-4 " + (isSaved ? "fill-current" : "")} />
                       </Button>
                       <Button
                         size="sm"
@@ -451,10 +446,8 @@ export function PersistentNetwork() {
                         () => networkActions.respond(request.id, "ACCEPTED"),
                         "default",
                       )}
-                      {actionButton(
-                        "decline-" + request.id,
-                        "Decline",
-                        () => networkActions.respond(request.id, "DECLINED"),
+                      {actionButton("decline-" + request.id, "Decline", () =>
+                        networkActions.respond(request.id, "DECLINED"),
                       )}
                     </>,
                   ),
@@ -466,16 +459,17 @@ export function PersistentNetwork() {
           </div>
           <div>
             <h2 className="mb-3 font-display text-xl font-bold">Sent</h2>
-            {list(sent.map((request) => request.recipient_profile_id), (id) => {
-              const request = requestFor(id);
-              return request
-                ? actionButton(
-                    "cancel-" + request.id,
-                    "Cancel request",
-                    () => networkActions.cancel(request.id),
-                  )
-                : null;
-            })}
+            {list(
+              sent.map((request) => request.recipient_profile_id),
+              (id) => {
+                const request = requestFor(id);
+                return request
+                  ? actionButton("cancel-" + request.id, "Cancel request", () =>
+                      networkActions.cancel(request.id),
+                    )
+                  : null;
+              },
+            )}
           </div>
         </section>
       ) : null}
