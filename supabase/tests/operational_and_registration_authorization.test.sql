@@ -1,6 +1,6 @@
 begin;
 
-select plan(16);
+select plan(19);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -47,6 +47,37 @@ values
     'registration-security-gender',
     'e61a6827-04db-4f2d-9e85-4918c9c85202',
     '{"status":"REGISTRATION_OPEN","maxParticipants":10,"genderCategory":"MALE"}'::jsonb
+  ),
+  (
+    'registration-security-ended',
+    'e61a6827-04db-4f2d-9e85-4918c9c85202',
+    jsonb_build_object(
+      'status', 'REGISTRATION_OPEN',
+      'maxParticipants', 10,
+      'startDate', to_char(timezone('Asia/Kolkata', now())::date - 3, 'YYYY-MM-DD'),
+      'endDate', to_char(timezone('Asia/Kolkata', now())::date - 1, 'YYYY-MM-DD')
+    )
+  ),
+  (
+    'registration-security-started',
+    'e61a6827-04db-4f2d-9e85-4918c9c85202',
+    jsonb_build_object(
+      'status', 'REGISTRATION_OPEN',
+      'maxParticipants', 10,
+      'startDate', to_char(timezone('Asia/Kolkata', now())::date - 1, 'YYYY-MM-DD'),
+      'endDate', to_char(timezone('Asia/Kolkata', now())::date + 1, 'YYYY-MM-DD')
+    )
+  ),
+  (
+    'registration-security-deadline',
+    'e61a6827-04db-4f2d-9e85-4918c9c85202',
+    jsonb_build_object(
+      'status', 'REGISTRATION_OPEN',
+      'maxParticipants', 10,
+      'startDate', to_char(timezone('Asia/Kolkata', now())::date + 2, 'YYYY-MM-DD'),
+      'endDate', to_char(timezone('Asia/Kolkata', now())::date + 5, 'YYYY-MM-DD'),
+      'registrationDeadline', to_char(timezone('Asia/Kolkata', now())::date - 1, 'YYYY-MM-DD')
+    )
   );
 
 update public.athlete_profiles
@@ -71,6 +102,24 @@ select is(
   (select (public.register_for_tournament('registration-security-event')).status),
   'PENDING',
   'an athlete registers only as the authenticated user'
+);
+select throws_ok(
+  $$select public.register_for_tournament('registration-security-ended')$$,
+  'P0001',
+  'Tournament has ended',
+  'events past their end date reject registrations even when stored status is stale'
+);
+select throws_ok(
+  $$select public.register_for_tournament('registration-security-started')$$,
+  'P0001',
+  'Tournament has already started',
+  'events that have started reject new registrations'
+);
+select throws_ok(
+  $$select public.register_for_tournament('registration-security-deadline')$$,
+  'P0001',
+  'Registration deadline has passed',
+  'events past their registration deadline reject new registrations'
 );
 select throws_ok(
   $$select public.register_for_tournament('registration-security-event')$$,
