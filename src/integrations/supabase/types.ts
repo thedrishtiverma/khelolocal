@@ -1270,7 +1270,7 @@ export type Database = {
       remove_profile_connection: { Args: { p_other_profile_id: string }; Returns: undefined }
       set_profile_follow: { Args: { p_target_profile_id: string; p_follow: boolean }; Returns: undefined }
       set_saved_profile: { Args: { p_target_profile_id: string; p_saved: boolean }; Returns: undefined }
-      set_profile_block: { Args: { p_target_profile_id: string; p_blocked: boolean }; Returns: undefined }
+      set_profile_block: { Args: { p_target_profile_id: string; p_blocked: boolean }; Returns: undefined }\n      mark_profile_notification_read: { Args: { p_notification_id: string }; Returns: undefined }\n      mark_all_profile_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined }
       register_for_tournament: {
         Args: { p_team_id?: string | null; p_tournament_id: string }
         Returns: {
