@@ -51,22 +51,44 @@ function person(
   };
 }
 
+const SPORTS = [
+  "table tennis", "badminton", "basketball", "volleyball", "football",
+  "cricket", "kabaddi", "hockey", "tennis", "athletics", "wrestling",
+  "boxing", "swimming", "chess", "running", "cycling", "football",
+];
+
+export type DiscoveryIntent = { sport: string | null; city: string | null };
+
+export function parseDiscoveryIntent(query: string): DiscoveryIntent {
+  const normalized = query.toLowerCase().replace(/[^a-z0-9\\s-]/g, " ").replace(/\\s+/g, " ").trim();
+  const sport = SPORTS.find((candidate) => normalized.includes(candidate)) ?? null;
+  const locationMatch = normalized.match(/\\b(?:in|near|around)\\s+([a-z][a-z\\s-]{1,35})/);
+  const city = locationMatch
+    ? locationMatch[1].split(/\\s+(?:for|on|this|next|at|who|with|to)\\b/)[0].trim()
+    : null;
+  return { sport, city: city || null };
+}
+
 export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]> {
   const term = search.trim();
-  const pattern = term ? `%${term.replace(/[\\%_,.()*]/g, " ")}%` : "%";
+  const intent = parseDiscoveryIntent(term);
+  const genericPattern = term ? `%${term.replace(/[\\\\%_,.()*]/g, " ")}%` : "%";
+  const sportPattern = intent.sport ? `%${intent.sport}%` : genericPattern;
+  const cityPattern = intent.city ? `%${intent.city}%` : genericPattern;
   const [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities] = await Promise.all([
-    client.from("athlete_directory").select("*").ilike("name", pattern).limit(30),
-    term ? client.from("athlete_directory").select("*").ilike("primary_sport", pattern).limit(30) : Promise.resolve({ data: [], error: null }),
-    term ? client.from("athlete_directory").select("*").ilike("city", pattern).limit(30) : Promise.resolve({ data: [], error: null }),
-    client.from("profile_directory").select("*").ilike("name", pattern).limit(30),
-    client.from("organizer_directory").select("*").or(`name.ilike.${pattern},organization_name.ilike.${pattern}`).limit(20),
-    term ? client.from("organizer_directory").select("*").ilike("city", pattern).limit(20) : Promise.resolve({ data: [], error: null }),
-    client.from("institution_directory").select("*").or(`name.ilike.${pattern},institution_name.ilike.${pattern}`).limit(20),
-    term ? client.from("institution_directory").select("*").ilike("city", pattern).limit(20) : Promise.resolve({ data: [], error: null }),
+    client.from("athlete_directory").select("*").ilike("name", genericPattern).limit(30),
+    client.from("athlete_directory").select("*").ilike("primary_sport", sportPattern).limit(40),
+    client.from("athlete_directory").select("*").ilike("city", cityPattern).limit(40),
+    client.from("profile_directory").select("*").ilike("name", genericPattern).limit(30),
+    client.from("organizer_directory").select("*").or(`name.ilike.${genericPattern},organization_name.ilike.${genericPattern}`).limit(20),
+    client.from("organizer_directory").select("*").ilike("city", cityPattern).limit(20),
+    client.from("institution_directory").select("*").or(`name.ilike.${genericPattern},institution_name.ilike.${genericPattern}`).limit(20),
+    client.from("institution_directory").select("*").ilike("city", cityPattern).limit(20),
   ]);
   const results = [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities];
   const errors = results.map((result) => result.error).filter(Boolean);
   if (errors.length) throw errors[0];
+
   const athleteRows = new Map(
     [...(athleteNames.data ?? []), ...(athleteSports.data ?? []), ...(athleteCities.data ?? [])]
       .map((row) => [row.id, row] as const),
@@ -79,10 +101,14 @@ export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]>
     [...(institutionNames.data ?? []), ...(institutionCities.data ?? [])]
       .map((row) => [row.id, row] as const),
   );
+  const athletePeople = Array.from(athleteRows.values(), (row) =>
+    person(row, "ATHLETE", [row.primary_sport, row.position].filter(Boolean).join(" · ")),
+  ).filter((row) =>
+    (!intent.sport || row.sport.toLowerCase().includes(intent.sport)) &&
+    (!intent.city || row.city.toLowerCase().includes(intent.city)),
+  );
   const rows: NetworkPerson[] = [
-    ...Array.from(athleteRows.values(), (row) =>
-      person(row, "ATHLETE", [row.primary_sport, row.position].filter(Boolean).join(" · ")),
-    ),
+    ...athletePeople,
     ...(profiles.data ?? []).map((row) =>
       person(row, String(row.role ?? "MEMBER").toUpperCase(), "KheloLocal member"),
     ),
