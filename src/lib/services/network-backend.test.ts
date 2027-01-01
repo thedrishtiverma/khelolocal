@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDiscoveryIntent } from "@/lib/services/network-backend";
 
+// Keep intent extraction deterministic and limited to explicit sport and location signals.
 describe("parseDiscoveryIntent", () => {
   it("extracts a sport and city from a teammate search", () => {
     expect(parseDiscoveryIntent("Find badminton players in Indore")).toEqual({
