@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
-  Bell, Bookmark, Clock3, LoaderCircle, Search, X,
+  Bell, Bookmark, Clock3, LoaderCircle, Search, ShieldBan, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, Page, Stat } from "@/components/shared/Bits";
@@ -97,8 +97,7 @@ export function PersistentNetwork() {
   }
 
   const personCard = (profileId: string, actions?: ReactNode) => {
-    const profile = personById.get(profileId);
-    if (!profile) return null;
+    const profile = personById.get(profileId) ?? { id: profileId, name: "KheloLocal member", role: "MEMBER", subtitle: "Profile details unavailable", city: "", sport: "", bio: "", photo: "", verification: "pending" };
     return <li key={profileId} className="flex flex-wrap items-center gap-3 border-b border-border p-4 last:border-0">
       <Initials name={profile.name} className="size-11" />
       <div className="min-w-0 flex-1">
@@ -146,7 +145,7 @@ export function PersistentNetwork() {
       </div>
       <p className="mt-4 text-xs text-muted-foreground">Public profiles only. Private profiles and minors are not included in discovery.</p>
       {loading ? <div className="flex justify-center py-12"><LoaderCircle className="size-6 animate-spin" /></div> : <ul className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
-        {people.filter((p) => p.id !== actorId).map((p) => {
+        {people.filter((p) => p.id !== actorId && !blocked.includes(p.id)).map((p) => {
           const connected = connectionFor(p.id);
           const pending = requestFor(p.id);
           const isFollowing = following.includes(p.id);
@@ -155,6 +154,7 @@ export function PersistentNetwork() {
             {connected ? <span className="self-center text-xs font-semibold text-muted-foreground">Connected</span> : pending ? <Button size="sm" variant="outline" disabled><Clock3 className="mr-1 size-3" /> Pending</Button> : actionButton(`connect-${p.id}`, "Connect", () => networkActions.request(p.id), "default")}
             <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void perform(`follow-${p.id}`, () => networkActions.follow(p.id, !isFollowing), isFollowing ? "Unfollowed" : "Following")}>{isFollowing ? "Following" : "Follow"}</Button>
             <Button size="sm" variant="ghost" disabled={busy !== null} aria-label={isSaved ? "Remove saved profile" : "Save profile"} onClick={() => void perform(`save-${p.id}`, () => networkActions.save(p.id, !isSaved), isSaved ? "Removed from saved" : "Profile saved")}><Bookmark className={`size-4 ${isSaved ? "fill-current" : ""}`} /></Button>
+            <Button size="sm" variant="ghost" disabled={busy !== null} aria-label="Block profile" onClick={() => void perform(`block-${p.id}`, () => networkActions.block(p.id, true), "Profile blocked")}><ShieldBan className="size-4" /></Button>
           </>);
         })}
       </ul>}
