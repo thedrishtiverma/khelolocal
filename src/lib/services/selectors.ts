@@ -49,7 +49,7 @@ export function tournamentById(db: Database, id: string) {
   return db.tournaments.find((t) => t.id === id);
 }
 
-function currentDateInIndia() {
+export function currentDateInIndia() {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Kolkata",

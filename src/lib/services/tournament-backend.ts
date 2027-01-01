@@ -8,6 +8,7 @@ import type {
 } from "@/types";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import type { Database as SupabaseDatabase, Json } from "@/integrations/supabase/types";
+import { currentDateInIndia } from "@/lib/services/selectors";
 
 const report = (operation: string, error: unknown) =>
   console.warn(`Could not persist ${operation}:`, error);
@@ -135,7 +136,15 @@ export async function searchTournamentPage(filters: TournamentSearch): Promise<T
   if (filters.ageCategory) request = request.eq("payload->>ageCategory", filters.ageCategory);
   if (filters.genderCategory)
     request = request.eq("payload->>genderCategory", filters.genderCategory);
-  if (filters.status) request = request.eq("payload->>status", filters.status);
+  if (filters.status === "UPCOMING") {
+    const today = currentDateInIndia();
+    request = request
+      .in("payload->>status", ["UPCOMING", "REGISTRATION_OPEN"])
+      .gt("payload->>startDate", today)
+      .gte("payload->>endDate", today);
+  } else if (filters.status) {
+    request = request.eq("payload->>status", filters.status);
+  }
   if (filters.fromDate) request = request.gte("payload->>startDate", filters.fromDate);
   if (filters.query?.trim()) request = request.ilike("payload->>name", `%${filters.query.trim()}%`);
 

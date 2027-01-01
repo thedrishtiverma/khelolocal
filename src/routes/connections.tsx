@@ -18,7 +18,8 @@ import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { useKhelo } from "@/lib/services/store";
 import { areProfilesConnected, canViewProfile } from "@/lib/services/relationships";
 
-type NetworkTab = "requests" | "sent" | "connections" | "following" | "followers" | "saved" | "blocked";
+type NetworkTab =
+  "requests" | "sent" | "connections" | "following" | "followers" | "saved" | "blocked";
 
 const TABS: { id: NetworkTab; label: string; icon: LucideIcon }[] = [
   { id: "requests", label: "Requests", icon: UserRoundPlus },

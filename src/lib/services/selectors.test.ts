@@ -58,4 +58,45 @@ describe("tournament selectors", () => {
       ),
     ).toBe("LIVE");
   });
+
+  it("keeps past, live, and cancelled events out of upcoming results", () => {
+    const database = createSeedDatabase();
+    const template = database.tournaments[0];
+    if (!template) throw new Error("Seed data must include a tournament");
+
+    database.tournaments = [
+      {
+        ...template,
+        id: "future",
+        status: "UPCOMING",
+        startDate: "9999-01-01",
+        endDate: "9999-01-02",
+      },
+      {
+        ...template,
+        id: "past",
+        status: "UPCOMING",
+        startDate: "0001-01-01",
+        endDate: "0001-01-02",
+      },
+      {
+        ...template,
+        id: "live",
+        status: "UPCOMING",
+        startDate: "0001-01-01",
+        endDate: "9999-01-02",
+      },
+      {
+        ...template,
+        id: "cancelled",
+        status: "CANCELLED",
+        startDate: "9999-01-01",
+        endDate: "9999-01-02",
+      },
+    ];
+
+    expect(searchTournaments(database, { status: "UPCOMING" }).map(({ id }) => id)).toEqual([
+      "future",
+    ]);
+  });
 });
