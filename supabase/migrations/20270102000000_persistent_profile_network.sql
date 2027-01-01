@@ -226,8 +226,10 @@ begin
     end if;
     insert into public.profile_follows(follower_profile_id, followed_profile_id)
     values (actor, p_target_profile_id) on conflict do nothing;
-    insert into public.profile_notifications(recipient_profile_id, actor_profile_id, kind, message)
-    values (p_target_profile_id, actor, 'NEW_FOLLOWER', 'You have a new follower');
+    if found then
+      insert into public.profile_notifications(recipient_profile_id, actor_profile_id, kind, message)
+      values (p_target_profile_id, actor, 'NEW_FOLLOWER', 'You have a new follower');
+    end if;
   else
     delete from public.profile_follows where follower_profile_id = actor and followed_profile_id = p_target_profile_id;
   end if;
@@ -286,6 +288,31 @@ begin
 end;
 $$;
 
+create or replace function public.mark_profile_notification_read(p_notification_id uuid)
+returns void language plpgsql security definer
+set search_path = pg_catalog, public
+as $
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  update public.profile_notifications
+  set read_at = coalesce(read_at, now())
+  where id = p_notification_id and recipient_profile_id = auth.uid();
+  if not found then raise exception 'Notification not found'; end if;
+end;
+$;
+
+create or replace function public.mark_all_profile_notifications_read()
+returns void language plpgsql security definer
+set search_path = pg_catalog, public
+as $
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  update public.profile_notifications
+  set read_at = now()
+  where recipient_profile_id = auth.uid() and read_at is null;
+end;
+$;
+
 revoke all on function public.profile_network_blocked(uuid,uuid) from public, anon, authenticated;
 revoke all on function public.request_profile_connection(uuid,text) from public, anon;
 revoke all on function public.respond_profile_connection(uuid,text) from public, anon;
@@ -293,13 +320,13 @@ revoke all on function public.cancel_profile_connection(uuid) from public, anon;
 revoke all on function public.remove_profile_connection(uuid) from public, anon;
 revoke all on function public.set_profile_follow(uuid,boolean) from public, anon;
 revoke all on function public.set_saved_profile(uuid,boolean) from public, anon;
-revoke all on function public.set_profile_block(uuid,boolean) from public, anon;
+revoke all on function public.set_profile_block(uuid,boolean) from public, anon;\nrevoke all on function public.mark_profile_notification_read(uuid) from public, anon;\nrevoke all on function public.mark_all_profile_notifications_read() from public, anon;
 grant execute on function public.request_profile_connection(uuid,text) to authenticated;
 grant execute on function public.respond_profile_connection(uuid,text) to authenticated;
 grant execute on function public.cancel_profile_connection(uuid) to authenticated;
 grant execute on function public.remove_profile_connection(uuid) to authenticated;
 grant execute on function public.set_profile_follow(uuid,boolean) to authenticated;
 grant execute on function public.set_saved_profile(uuid,boolean) to authenticated;
-grant execute on function public.set_profile_block(uuid,boolean) to authenticated;
+grant execute on function public.set_profile_block(uuid,boolean) to authenticated;\ngrant execute on function public.mark_profile_notification_read(uuid) to authenticated;\ngrant execute on function public.mark_all_profile_notifications_read() to authenticated;
 
 notify pgrst, 'reload schema';
