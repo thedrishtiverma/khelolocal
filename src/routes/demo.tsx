@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Page, SectionHeading } from "@/components/shared/Bits";
 import { NetworkHero } from "@/components/shared/NetworkHero";
 import { useKhelo } from "@/lib/services/store";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({
@@ -81,23 +82,25 @@ function DemoPage() {
           ))}
         </ol>
 
-        <div className="mt-8 rounded-xl border border-border bg-card p-5">
-          <p className="font-display font-bold">Reset demo data</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Restores the bundled demo dataset, clearing any results you verified.
-          </p>
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={() => {
-              resetDemo();
-              toast.success("Demo data reset");
-            }}
-          >
-            <RotateCcw className="size-4" />
-            Reset
-          </Button>
-        </div>
+        {!isSupabaseConfigured() ? (
+          <div className="mt-8 rounded-xl border border-border bg-card p-5">
+            <p className="font-display font-bold">Reset demo data</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Restores the bundled demo dataset, clearing any results you verified.
+            </p>
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                resetDemo();
+                toast.success("Demo data reset");
+              }}
+            >
+              <RotateCcw className="size-4" />
+              Reset
+            </Button>
+          </div>
+        ) : null}
       </Page>
     </div>
   );

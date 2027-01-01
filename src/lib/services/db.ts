@@ -8,7 +8,7 @@ import { createSeedDatabase } from "@/data/seed";
  * adapter. Swapping this file for Firestore (collection reads + a transaction
  * inside `verifyMatch`) does not require any UI change.
  */
-export const STORAGE_KEY = "khelolocal.db.v3";
+export const STORAGE_KEY = "khelolocal.demo.db.v1";
 
 export function loadDatabase(): Database {
   if (typeof window === "undefined") return createSeedDatabase();

@@ -182,11 +182,12 @@ export function KheloProvider({ children }: { children: ReactNode }) {
       if (isSupabaseConfigured()) {
         const client = getSupabaseClientIfConfigured();
         if (!client) {
-          const localDb = loadDatabase();
-          dbRef.current = localDb;
-          setDb(localDb);
-          setUserId(loadSession());
+          const fallbackDb = createSeedDatabase();
+          dbRef.current = fallbackDb;
+          setDb(fallbackDb);
+          setUserId(null);
           setSupabaseUser(null);
+          saveSession(null);
           setHydrated(true);
           return;
         }
@@ -202,12 +203,10 @@ export function KheloProvider({ children }: { children: ReactNode }) {
             if (state) {
               dbRef.current = state.db;
               setDb(state.db);
-              saveDatabase(state.db);
               operationalStateVersion.current = state.version;
             }
           } catch (stateError) {
-            // Keep the app usable from the local cache if a migration is not
-            // deployed yet or the user temporarily loses connection.
+            // Keep bundled data available if the hosted state cannot be loaded.
             console.warn("Could not load shared operational state:", stateError);
           }
         } else {
@@ -234,7 +233,7 @@ export function KheloProvider({ children }: { children: ReactNode }) {
       const next = structuredClone(dbRef.current) as Database;
       updater(next);
       dbRef.current = next;
-      saveDatabase(next);
+      if (!isSupabaseConfigured()) saveDatabase(next);
       if (isSupabaseConfigured() && supabaseUser?.role === "ADMIN") {
         backendWrite.current = backendWrite.current
           .then(async () => {
@@ -1149,6 +1148,7 @@ export function KheloProvider({ children }: { children: ReactNode }) {
   );
 
   const resetDemo = useCallback(() => {
+    if (isSupabaseConfigured()) return;
     clearDatabase();
     const fresh = createSeedDatabase();
     dbRef.current = fresh;

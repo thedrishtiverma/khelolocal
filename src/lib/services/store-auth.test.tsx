@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
   signInWithPassword: vi.fn(),
   getProfileByAuthId: vi.fn(),
+  loadOperationalState: vi.fn(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -27,7 +28,14 @@ vi.mock("@/integrations/supabase/auth-helpers", () => ({
   updateRoleSpecificProfile: vi.fn(),
 }));
 
+vi.mock("./backend-state", () => ({
+  loadOperationalState: mocks.loadOperationalState,
+  saveOperationalState: vi.fn(),
+}));
+
 import { KheloProvider, useKhelo } from "./store";
+import { STORAGE_KEY } from "./db";
+import { createSeedDatabase } from "@/data/seed";
 
 const user: User = {
   id: "auth-user-id",
@@ -54,14 +62,21 @@ function AuthProbe() {
   );
 }
 
+function HydrationProbe() {
+  const { hydrated } = useKhelo();
+  return <p>{hydrated ? "Ready" : "Loading"}</p>;
+}
+
 describe("KheloProvider authentication", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
     mocks.signInWithPassword.mockResolvedValue({
       data: { user: { id: user.id } },
       error: null,
     });
     mocks.getProfileByAuthId.mockResolvedValue(user);
+    mocks.loadOperationalState.mockResolvedValue(null);
   });
 
   it("normalizes credentials and publishes the authenticated profile", async () => {
@@ -96,5 +111,24 @@ describe("KheloProvider authentication", () => {
     await waitFor(() => expect(mocks.signInWithPassword).toHaveBeenCalled());
     expect(screen.getByText("Signed out")).toBeInTheDocument();
     expect(mocks.getProfileByAuthId).not.toHaveBeenCalled();
+  });
+
+  it("does not cache hosted operational data in demo local storage", async () => {
+    const hostedState = createSeedDatabase();
+    mocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: user.id } } },
+      error: null,
+    });
+    mocks.loadOperationalState.mockResolvedValue({ db: hostedState, version: 3 });
+
+    render(
+      <KheloProvider>
+        <HydrationProbe />
+      </KheloProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("Ready")).toBeInTheDocument());
+    expect(mocks.loadOperationalState).toHaveBeenCalledOnce();
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
