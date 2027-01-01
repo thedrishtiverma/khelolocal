@@ -59,6 +59,26 @@ create table if not exists public.profile_notifications (
 create index if not exists profile_notifications_inbox_idx
 on public.profile_notifications(recipient_profile_id, created_at desc);
 
+create or replace view public.coach_directory
+with (security_barrier = true)
+as
+select
+  coach.profile_id as id,
+  profile.name,
+  coach.primary_sport,
+  coach.coaching_role,
+  profile.city_id as city,
+  profile.area,
+  profile.bio,
+  profile.profile_photo_url,
+  coach.verification_status::text as verification_status
+from public.coaches coach
+join public.profiles profile on profile.id = coach.profile_id
+where profile.is_active = true
+  and profile.profile_visibility = 'public';
+
+grant select on public.coach_directory to anon, authenticated;
+
 alter table public.profile_connection_requests enable row level security;
 alter table public.profile_follows enable row level security;
 alter table public.profile_blocks enable row level security;
