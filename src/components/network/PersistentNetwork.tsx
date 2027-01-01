@@ -251,7 +251,9 @@ export function PersistentNetwork() {
 
   const requestFor = (id: string) => sent.find((request) => request.recipient_profile_id === id);
   const connectionFor = (id: string) =>
-    accepted.find((request) => request.requester_profile_id === id || request.recipient_profile_id === id);
+    accepted.find(
+      (request) => request.requester_profile_id === id || request.recipient_profile_id === id,
+    );
 
   return (
     <Page className="py-8 sm:py-12">
