@@ -7,6 +7,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -112,6 +113,7 @@ function RootComponent() {
           <Outlet />
         </AppShell>
         <Toaster />
+        <Analytics />
       </KheloProvider>
     </QueryClientProvider>
   );
