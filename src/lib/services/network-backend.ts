@@ -54,10 +54,10 @@ function person(
 const SPORTS = [
   "table tennis", "badminton", "basketball", "volleyball", "football",
   "cricket", "kabaddi", "hockey", "tennis", "athletics", "wrestling",
-  "boxing", "swimming", "chess", "running", "cycling", "football",
+  "boxing", "swimming", "chess", "running", "cycling",
 ];
 
-export type DiscoveryIntent = { sport: string | null; city: string | null };
+export type DiscoveryIntent = { sport: string | null; city: string | null };\n\nconst KNOWN_CITIES = ["new delhi", "indore", "bhopal", "pithampur", "ujjain", "dewas", "mumbai", "pune", "bangalore", "bengaluru", "hyderabad", "jaipur", "lucknow", "nagpur", "ahmedabad", "chennai", "kolkata"];
 
 export function parseDiscoveryIntent(query: string): DiscoveryIntent {
   const normalized = query.toLowerCase().replace(/[^a-z0-9\\s-]/g, " ").replace(/\\s+/g, " ").trim();
