@@ -29,7 +29,9 @@ function AthletesPage() {
   const [institution, setInstitution] = useState("");
   const [age, setAge] = useState("");
   const [verified, setVerified] = useState(false);
-  const publicAthletes = db.athletes.filter((athlete) => isAthletePubliclyDiscoverable(db, athlete));
+  const publicAthletes = db.athletes.filter((athlete) =>
+    isAthletePubliclyDiscoverable(db, athlete),
+  );
   const results = useMemo(
     () =>
       publicAthletes.filter(

@@ -46,8 +46,7 @@ function ExplorePage() {
   ];
   const athletes = db.athletes
     .filter(
-      (item) =>
-        isAthletePubliclyDiscoverable(db, item) && item.verificationStatus === "VERIFIED",
+      (item) => isAthletePubliclyDiscoverable(db, item) && item.verificationStatus === "VERIFIED",
     )
     .slice(0, 3);
   const sports = db.sports.slice(0, 6);
