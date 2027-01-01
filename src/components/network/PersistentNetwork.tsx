@@ -523,9 +523,7 @@ export function PersistentNetwork() {
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="font-display text-xl font-bold">Recent activity</h2>
                 {snapshot.notifications.some((notification) => !notification.read_at) ? (
-                  actionButton("mark-all-read", "Mark all read", () =>
-                    networkActions.markAllRead(),
-                  )
+                  actionButton("mark-all-read", "Mark all read", () => networkActions.markAllRead())
                 ) : (
                   <span className="text-xs text-muted-foreground">All caught up</span>
                 )}
