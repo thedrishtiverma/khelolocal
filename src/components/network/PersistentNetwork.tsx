@@ -263,8 +263,8 @@ export function PersistentNetwork() {
           Your sports <span className="text-lime">network.</span>
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-surface-foreground/70">
-          Find the people, teams and institutions that move your sport forward. Build real
-          connections, not just a contact list.
+          Find athletes, coaches, organizers and institutions that move your sport forward. Build
+          real connections, not just a contact list.
         </p>
       </section>
 
