@@ -335,8 +335,8 @@ export function PersistentNetwork() {
             ) : null}
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Search understands common sport and city phrases. Only public profiles are shown;
-            private profiles and minors stay out of discovery.
+            Search understands common sport and city phrases. Private profiles are excluded;
+            athlete results follow the platform's adult-public directory rules.
           </p>
           {loading ? (
             <div className="flex justify-center py-12">
