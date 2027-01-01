@@ -9,6 +9,13 @@ describe("parseDiscoveryIntent", () => {
     });
   });
 
+  it("recognizes the city when the query includes a locality", () => {
+    expect(parseDiscoveryIntent("Find badminton players near Vijay Nagar, Indore for Saturday")).toEqual({
+      sport: "badminton",
+      city: "indore",
+    });
+  });
+
   it("extracts a sport and nearby city from conversational phrasing", () => {
     expect(parseDiscoveryIntent("Need cricket players near Bhopal for Saturday")).toEqual({
       sport: "cricket",
