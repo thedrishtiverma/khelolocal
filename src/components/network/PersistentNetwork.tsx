@@ -140,10 +140,10 @@ export function PersistentNetwork() {
     {tab === "discover" ? <>
       <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-card px-3">
         <Search className="size-4 text-muted-foreground" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search athletes, coaches, organizers, institutions..." className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none" aria-label="Search people and organizations" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Try: badminton players in Indore" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none" aria-label="Search people and organizations" />
         {search ? <button onClick={() => setSearch("")} aria-label="Clear search"><X className="size-4" /></button> : null}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Public profiles only. Private profiles and minors are not included in discovery.</p>
+      <p className="mt-4 text-xs text-muted-foreground">Search understands common sport and city phrases. Only public profiles are shown; private profiles and minors stay out of discovery.</p>
       {loading ? <div className="flex justify-center py-12"><LoaderCircle className="size-6 animate-spin" /></div> : <ul className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
         {people.filter((p) => p.id !== actorId && !blocked.includes(p.id)).map((p) => {
           const connected = connectionFor(p.id);
