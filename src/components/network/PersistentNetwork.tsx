@@ -170,6 +170,22 @@ export function PersistentNetwork() {
     {tab === "followers" ? <section className="mt-5">{list(followers, (id) => connections.includes(id) ? <span className="self-center text-xs text-muted-foreground">Connected</span> : null)}</section> : null}
     {tab === "saved" ? <section className="mt-5">{list(saved, (id) => actionButton(`unsave-${id}`, "Remove saved", () => networkActions.save(id, false)))}</section> : null}
     {tab === "blocked" ? <section className="mt-5">{list(blocked, (id) => actionButton(`unblock-${id}`, "Unblock", () => networkActions.block(id, false)))}</section> : null}
-    {tab === "notifications" ? <section className="mt-5">{snapshot.notifications.length ? <ul className="overflow-hidden rounded-xl border border-border bg-card">{snapshot.notifications.map((n) => <li key={n.id} className="flex items-start gap-3 border-b border-border p-4 last:border-0"><Bell className="mt-1 size-4 text-muted-foreground" /><div><p className="text-sm">{n.message}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</p></div></li>)}</ul> : <EmptyState title="You're all caught up" description="Connection requests and new followers will appear here." />}</section> : null}
+    {tab === "notifications" ? <section className="mt-5">
+      {snapshot.notifications.length ? <>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold">Recent activity</h2>
+          {snapshot.notifications.some((n) => !n.read_at)
+            ? actionButton("mark-all-read", "Mark all read", () => networkActions.markAllRead())
+            : <span className="text-xs text-muted-foreground">All caught up</span>}
+        </div>
+        <ul className="overflow-hidden rounded-xl border border-border bg-card">
+          {snapshot.notifications.map((n) => <li key={n.id} className="flex items-start gap-3 border-b border-border p-4 last:border-0">
+            <Bell className="mt-1 size-4 text-muted-foreground" />
+            <div><p className="text-sm">{n.message}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString()}</p></div>
+            {!n.read_at ? <span className="ml-auto mt-2 size-2 rounded-full bg-primary" aria-label="Unread" /> : null}
+          </li>)}
+        </ul>
+      </> : <EmptyState title="You're all caught up" description="Connection requests and new followers will appear here." />}
+    </section> : null}
   </Page>;
 }
