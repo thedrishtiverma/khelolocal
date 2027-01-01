@@ -1262,6 +1262,10 @@ export type Database = {
         Row: { id: string; name: string | null; institution_name: string; institution_type: string; city: string | null; area: string | null; description: string | null; verification_status: string; profile_photo_url: string | null }
         Relationships: []
       }
+      coach_directory: {
+        Row: { id: string; name: string; primary_sport: string | null; coaching_role: string | null; city: string | null; area: string | null; bio: string | null; profile_photo_url: string | null; verification_status: string }
+        Relationships: []
+      }
     }
     Functions: {
       request_profile_connection: { Args: { p_target_profile_id: string; p_introduction_note?: string }; Returns: string }
