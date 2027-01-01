@@ -52,11 +52,7 @@ export type NetworkSnapshot = {
   }[];
 };
 
-function person(
-  row: Record<string, unknown>,
-  role: string,
-  subtitle: string,
-): NetworkPerson {
+function person(row: Record<string, unknown>, role: string, subtitle: string): NetworkPerson {
   return {
     id: String(row["id"] ?? ""),
     name: String(row["name"] ?? "KheloLocal member"),
@@ -190,14 +186,18 @@ export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]>
   if (errors[0]) throw errors[0];
 
   const athleteRows = new Map(
-    [...(athleteNames.data ?? []), ...(athleteSports.data ?? []), ...(athleteCities.data ?? [])].map(
-      (row) => [row.id, row] as const,
-    ),
+    [
+      ...(athleteNames.data ?? []),
+      ...(athleteSports.data ?? []),
+      ...(athleteCities.data ?? []),
+    ].map((row) => [row.id, row] as const),
   );
   const coachRows = new Map(
-    [...(coachesByName.data ?? []), ...(coachesBySport.data ?? []), ...(coachesByCity.data ?? [])].map(
-      (row) => [row.id, row] as const,
-    ),
+    [
+      ...(coachesByName.data ?? []),
+      ...(coachesBySport.data ?? []),
+      ...(coachesByCity.data ?? []),
+    ].map((row) => [row.id, row] as const),
   );
   const organizerRows = new Map(
     [...(organizerNames.data ?? []), ...(organizerCities.data ?? [])].map(
