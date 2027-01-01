@@ -67,11 +67,31 @@ export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]>
   const results = [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities];
   const errors = results.map((result) => result.error).filter(Boolean);
   if (errors.length) throw errors[0];
+  const athleteRows = new Map(
+    [...(athleteNames.data ?? []), ...(athleteSports.data ?? []), ...(athleteCities.data ?? [])]
+      .map((row) => [row.id, row] as const),
+  );
+  const organizerRows = new Map(
+    [...(organizerNames.data ?? []), ...(organizerCities.data ?? [])]
+      .map((row) => [row.id, row] as const),
+  );
+  const institutionRows = new Map(
+    [...(institutionNames.data ?? []), ...(institutionCities.data ?? [])]
+      .map((row) => [row.id, row] as const),
+  );
   const rows: NetworkPerson[] = [
-    ...new Map([...((athleteNames.data ?? [])), ...((athleteSports.data ?? [])), ...((athleteCities.data ?? []))].map((row) => [row.id, row])).values()].map((row) => person(row, "ATHLETE", [row.primary_sport, row.position].filter(Boolean).join(" · "))),
-    ...(profiles.data ?? []).map((row) => person(row, String(row.role ?? "MEMBER").toUpperCase(), "KheloLocal member")),
-    ...new Map([...((organizerNames.data ?? [])), ...((organizerCities.data ?? []))].map((row) => [row.id, row])).values()].map((row) => person(row, "ORGANIZER", String(row.organization_name ?? row.organizer_type ?? "Sports organizer"))),
-    ...new Map([...((institutionNames.data ?? [])), ...((institutionCities.data ?? []))].map((row) => [row.id, row])).values()].map((row) => person(row, "INSTITUTION", String(row.institution_name ?? row.institution_type ?? "Institution"))),
+    ...Array.from(athleteRows.values(), (row) =>
+      person(row, "ATHLETE", [row.primary_sport, row.position].filter(Boolean).join(" · ")),
+    ),
+    ...(profiles.data ?? []).map((row) =>
+      person(row, String(row.role ?? "MEMBER").toUpperCase(), "KheloLocal member"),
+    ),
+    ...Array.from(organizerRows.values(), (row) =>
+      person(row, "ORGANIZER", String(row.organization_name ?? row.organizer_type ?? "Sports organizer")),
+    ),
+    ...Array.from(institutionRows.values(), (row) =>
+      person(row, "INSTITUTION", String(row.institution_name ?? row.institution_type ?? "Institution")),
+    ),
   ];
   const unique = new Map<string, NetworkPerson>();
   for (const row of rows) if (row.id) unique.set(row.id, row);
