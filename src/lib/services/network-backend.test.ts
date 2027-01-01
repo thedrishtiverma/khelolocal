@@ -11,7 +11,9 @@ describe("parseDiscoveryIntent", () => {
   });
 
   it("recognizes the city when the query includes a locality", () => {
-    expect(parseDiscoveryIntent("Find badminton players near Vijay Nagar, Indore for Saturday")).toEqual({
+    expect(
+      parseDiscoveryIntent("Find badminton players near Vijay Nagar, Indore for Saturday"),
+    ).toEqual({
       sport: "badminton",
       city: "indore",
     });
