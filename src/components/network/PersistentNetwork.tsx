@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
-  Bell, Bookmark, Check, Clock3, LoaderCircle, Search, ShieldBan,
-  UserRoundCheck, UserRoundPlus, UsersRound, UserX, X,
+  Bell, Bookmark, Clock3, LoaderCircle, Search, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, Page, Stat } from "@/components/shared/Bits";
@@ -29,7 +28,6 @@ export function PersistentNetwork() {
   const [people, setPeople] = useState<NetworkPerson[]>([]);
   const [tab, setTab] = useState<Tab>("discover");
   const [search, setSearch] = useState("");
-  const [note, setNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -98,7 +96,7 @@ export function PersistentNetwork() {
     return <Page className="py-12"><EmptyState title="Sign in to build your sports network" description="Connect with athletes, coaches, organizers and institutions. Your network travels with your KheloLocal profile." action={<Button asChild><a href="/login">Sign in</a></Button>} /></Page>;
   }
 
-  const personCard = (profileId: string, actions?: React.ReactNode) => {
+  const personCard = (profileId: string, actions?: ReactNode) => {
     const profile = personById.get(profileId);
     if (!profile) return null;
     return <li key={profileId} className="flex flex-wrap items-center gap-3 border-b border-border p-4 last:border-0">
@@ -112,7 +110,7 @@ export function PersistentNetwork() {
     </li>;
   };
 
-  const list = (ids: string[], actions?: (id: string) => React.ReactNode) => {
+  const list = (ids: string[], actions?: (id: string) => ReactNode) => {
     const unique = [...new Set(ids)].filter((id) => id !== actorId);
     if (!unique.length) return <EmptyState title="Nothing here yet" description="Your next sports connection could be one search away." />;
     return <ul className="overflow-hidden rounded-xl border border-border bg-card">{unique.map((id) => personCard(id, actions?.(id)))}</ul>;
@@ -154,7 +152,7 @@ export function PersistentNetwork() {
           const isFollowing = following.includes(p.id);
           const isSaved = saved.includes(p.id);
           return personCard(p.id, <>
-            {connected ? <span className="self-center text-xs font-semibold text-muted-foreground">Connected</span> : pending ? <Button size="sm" variant="outline" disabled><Clock3 className="mr-1 size-3" /> Pending</Button> : actionButton(`connect-${p.id}`, "Connect", () => networkActions.request(p.id, note), "default")}
+            {connected ? <span className="self-center text-xs font-semibold text-muted-foreground">Connected</span> : pending ? <Button size="sm" variant="outline" disabled><Clock3 className="mr-1 size-3" /> Pending</Button> : actionButton(`connect-${p.id}`, "Connect", () => networkActions.request(p.id), "default")}
             <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void perform(`follow-${p.id}`, () => networkActions.follow(p.id, !isFollowing), isFollowing ? "Unfollowed" : "Following")}>{isFollowing ? "Following" : "Follow"}</Button>
             <Button size="sm" variant="ghost" disabled={busy !== null} aria-label={isSaved ? "Remove saved profile" : "Save profile"} onClick={() => void perform(`save-${p.id}`, () => networkActions.save(p.id, !isSaved), isSaved ? "Removed from saved" : "Profile saved")}><Bookmark className={`size-4 ${isSaved ? "fill-current" : ""}`} /></Button>
           </>);
