@@ -168,6 +168,9 @@ declare
   req public.profile_connection_requests%rowtype;
 begin
   if actor is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = actor and is_active) then
+    raise exception 'An active account is required';
+  end if;
   if p_decision not in ('ACCEPTED','DECLINED') then raise exception 'Invalid decision'; end if;
   select * into req from public.profile_connection_requests where id = p_request_id for update;
   if not found or req.recipient_profile_id <> actor or req.status <> 'PENDING' then
@@ -191,6 +194,10 @@ returns void language plpgsql security definer
 set search_path = pg_catalog, public
 as $$
 begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
+    raise exception 'An active account is required';
+  end if;
   update public.profile_connection_requests
   set status = 'CANCELLED', responded_at = now(), updated_at = now()
   where id = p_request_id and requester_profile_id = auth.uid() and status = 'PENDING';
@@ -204,6 +211,9 @@ set search_path = pg_catalog, public
 as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
+    raise exception 'An active account is required';
+  end if;
   delete from public.profile_connection_requests
   where status = 'ACCEPTED'
     and least(requester_profile_id, recipient_profile_id) = least(auth.uid(), p_other_profile_id)
@@ -218,6 +228,9 @@ as $$
 declare actor uuid := auth.uid();
 begin
   if actor is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = actor and is_active) then
+    raise exception 'An active account is required';
+  end if;
   if actor = p_target_profile_id then raise exception 'You cannot follow your own profile'; end if;
   if public.profile_network_blocked(actor, p_target_profile_id) then raise exception 'This relationship is unavailable'; end if;
   if p_follow then
@@ -242,6 +255,9 @@ set search_path = pg_catalog, public
 as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
+    raise exception 'An active account is required';
+  end if;
   if auth.uid() = p_target_profile_id then raise exception 'You cannot save your own profile'; end if;
   if public.profile_network_blocked(auth.uid(), p_target_profile_id) then raise exception 'This relationship is unavailable'; end if;
   if p_saved then
@@ -263,6 +279,9 @@ as $$
 declare actor uuid := auth.uid();
 begin
   if actor is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = actor and is_active) then
+    raise exception 'An active account is required';
+  end if;
   if actor = p_target_profile_id then raise exception 'You cannot block your own profile'; end if;
   if p_blocked then
     insert into public.profile_blocks(blocker_profile_id, blocked_profile_id)
@@ -294,6 +313,9 @@ set search_path = pg_catalog, public
 as $
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
+    raise exception 'An active account is required';
+  end if;
   update public.profile_notifications
   set read_at = coalesce(read_at, now())
   where id = p_notification_id and recipient_profile_id = auth.uid();
@@ -307,6 +329,9 @@ set search_path = pg_catalog, public
 as $
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and is_active) then
+    raise exception 'An active account is required';
+  end if;
   update public.profile_notifications
   set read_at = now()
   where recipient_profile_id = auth.uid() and read_at is null;
