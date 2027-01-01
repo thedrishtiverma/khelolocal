@@ -39,15 +39,15 @@ function person(
   subtitle: string,
 ): NetworkPerson {
   return {
-    id: String(row.id ?? ""),
-    name: String(row.name ?? "KheloLocal member"),
+    id: String(row["id"] ?? ""),
+    name: String(row["name"] ?? "KheloLocal member"),
     role,
     subtitle,
-    city: String(row.city ?? row.city_id ?? ""),
-    sport: String(row.primary_sport ?? ""),
-    bio: String(row.bio ?? row.description ?? ""),
-    photo: String(row.profile_photo_url ?? ""),
-    verification: String(row.verification_status ?? "pending"),
+    city: String(row["city"] ?? row["city_id"] ?? ""),
+    sport: String(row["primary_sport"] ?? ""),
+    bio: String(row["bio"] ?? row["description"] ?? ""),
+    photo: String(row["profile_photo_url"] ?? ""),
+    verification: String(row["verification_status"] ?? "pending"),
   };
 }
 
@@ -94,7 +94,7 @@ export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]>
   ]);
   const results = [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities];
   const errors = results.map((result) => result.error).filter(Boolean);
-  if (errors.length) throw errors[0];
+  if (errors[0]) throw errors[0];
 
   const athleteRows = new Map(
     [...(athleteNames.data ?? []), ...(athleteSports.data ?? []), ...(athleteCities.data ?? [])]
