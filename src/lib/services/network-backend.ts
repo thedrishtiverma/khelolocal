@@ -53,7 +53,7 @@ function person(
 
 export async function searchNetworkPeople(search = ""): Promise<NetworkPerson[]> {
   const term = search.trim();
-  const pattern = term ? `%${term.replace(/[%_,]/g, "")}%` : "%";
+  const pattern = term ? `%${term.replace(/[\\%_,.()*]/g, " ")}%` : "%";
   const [athleteNames, athleteSports, athleteCities, profiles, organizerNames, organizerCities, institutionNames, institutionCities] = await Promise.all([
     client.from("athlete_directory").select("*").ilike("name", pattern).limit(30),
     term ? client.from("athlete_directory").select("*").ilike("primary_sport", pattern).limit(30) : Promise.resolve({ data: [], error: null }),
