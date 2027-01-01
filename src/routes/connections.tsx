@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Initials, Page, Stat } from "@/components/shared/Bits";
 import { formatDate } from "@/lib/format";
 import { isSupabaseConfigured } from "@/integrations/supabase/client";
+import { PersistentNetwork } from "@/components/network/PersistentNetwork";
 import { useKhelo } from "@/lib/services/store";
 import { areProfilesConnected, canViewProfile } from "@/lib/services/relationships";
 
@@ -247,17 +248,7 @@ function ConnectionsPage() {
     );
   };
 
-  if (isSupabaseConfigured()) {
-    return (
-      <Page>
-        <NetworkHeader subtitle="Your profile relationships are managed here." />
-        <EmptyState
-          title="Network actions are temporarily paused"
-          description="The hosted relationship schema must be confirmed before these actions can safely persist. Your account data has not been replaced by demo data."
-        />
-      </Page>
-    );
-  }
+  if (isSupabaseConfigured()) return <PersistentNetwork />;
 
   return (
     <Page className="py-10 sm:py-14">

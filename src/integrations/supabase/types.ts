@@ -347,6 +347,126 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_connection_requests: {
+        Row: {
+          id: string
+          requester_profile_id: string
+          recipient_profile_id: string
+          status: string
+          introduction_note: string
+          created_at: string
+          responded_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          requester_profile_id?: string
+          recipient_profile_id?: string
+          status?: string
+          introduction_note?: string
+          created_at?: string
+          responded_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          requester_profile_id?: string
+          recipient_profile_id?: string
+          status?: string
+          introduction_note?: string
+          created_at?: string
+          responded_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profile_follows: {
+        Row: {
+          follower_profile_id: string
+          followed_profile_id: string
+          created_at: string
+        }
+        Insert: {
+          follower_profile_id?: string
+          followed_profile_id?: string
+          created_at?: string
+        }
+        Update: {
+          follower_profile_id?: string
+          followed_profile_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      profile_blocks: {
+        Row: {
+          blocker_profile_id: string
+          blocked_profile_id: string
+          created_at: string
+        }
+        Insert: {
+          blocker_profile_id?: string
+          blocked_profile_id?: string
+          created_at?: string
+        }
+        Update: {
+          blocker_profile_id?: string
+          blocked_profile_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      saved_profiles: {
+        Row: {
+          profile_id: string
+          target_profile_id: string
+          created_at: string
+        }
+        Insert: {
+          profile_id?: string
+          target_profile_id?: string
+          created_at?: string
+        }
+        Update: {
+          profile_id?: string
+          target_profile_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      profile_notifications: {
+        Row: {
+          id: string
+          recipient_profile_id: string
+          actor_profile_id: string | null
+          kind: string
+          entity_id: string | null
+          message: string
+          read_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          recipient_profile_id?: string
+          actor_profile_id?: string | null
+          kind?: string
+          entity_id?: string | null
+          message?: string
+          read_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          recipient_profile_id?: string
+          actor_profile_id?: string | null
+          kind?: string
+          entity_id?: string | null
+          message?: string
+          read_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       connections: {
         Row: {
           athlete_id: string | null
@@ -1126,9 +1246,37 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      profile_directory: {
+        Row: { id: string; name: string; role: string; city_id: string | null; area: string | null; profile_photo_url: string | null; bio: string | null; created_at: string }
+        Relationships: []
+      }
+      athlete_directory: {
+        Row: { id: string; name: string | null; city: string | null; area: string | null; institution: string | null; primary_sport: string | null; secondary_sports: string[]; position: string | null; position_group: string | null; age_group: string | null; gender: string | null; bio: string | null; verification_status: string; profile_photo_url: string | null }
+        Relationships: []
+      }
+      organizer_directory: {
+        Row: { id: string; name: string | null; organization_name: string; organizer_type: string; city: string | null; area: string | null; description: string | null; verification_status: string; profile_photo_url: string | null }
+        Relationships: []
+      }
+      institution_directory: {
+        Row: { id: string; name: string | null; institution_name: string; institution_type: string; city: string | null; area: string | null; description: string | null; verification_status: string; profile_photo_url: string | null }
+        Relationships: []
+      }
+      coach_directory: {
+        Row: { id: string; name: string; primary_sport: string | null; coaching_role: string | null; city: string | null; area: string | null; bio: string | null; profile_photo_url: string | null; verification_status: string }
+        Relationships: []
+      }
     }
     Functions: {
+      request_profile_connection: { Args: { p_target_profile_id: string; p_introduction_note?: string }; Returns: string }
+      respond_profile_connection: { Args: { p_request_id: string; p_decision: string }; Returns: undefined }
+      cancel_profile_connection: { Args: { p_request_id: string }; Returns: undefined }
+      remove_profile_connection: { Args: { p_other_profile_id: string }; Returns: undefined }
+      set_profile_follow: { Args: { p_target_profile_id: string; p_follow: boolean }; Returns: undefined }
+      set_saved_profile: { Args: { p_target_profile_id: string; p_saved: boolean }; Returns: undefined }
+      set_profile_block: { Args: { p_target_profile_id: string; p_blocked: boolean }; Returns: undefined }
+      mark_profile_notification_read: { Args: { p_notification_id: string }; Returns: undefined }
+      mark_all_profile_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined }
       register_for_tournament: {
         Args: { p_team_id?: string | null; p_tournament_id: string }
         Returns: {
