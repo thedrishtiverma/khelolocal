@@ -140,4 +140,5 @@ export const networkActions = {
     runRpc("set_saved_profile", { p_target_profile_id: targetId, p_saved: saved }),
   block: (targetId: string, blocked: boolean) =>
     runRpc("set_profile_block", { p_target_profile_id: targetId, p_blocked: blocked }),
+  markAllRead: () => runRpc("mark_all_profile_notifications_read", {}),
 };
