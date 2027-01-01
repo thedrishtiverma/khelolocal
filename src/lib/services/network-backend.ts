@@ -57,15 +57,22 @@ const SPORTS = [
   "boxing", "swimming", "chess", "running", "cycling",
 ];
 
-export type DiscoveryIntent = { sport: string | null; city: string | null };\n\nconst KNOWN_CITIES = ["new delhi", "indore", "bhopal", "pithampur", "ujjain", "dewas", "mumbai", "pune", "bangalore", "bengaluru", "hyderabad", "jaipur", "lucknow", "nagpur", "ahmedabad", "chennai", "kolkata"];
+export type DiscoveryIntent = { sport: string | null; city: string | null };
+
+const KNOWN_CITIES = [
+  "new delhi", "indore", "bhopal", "pithampur", "ujjain", "dewas",
+  "mumbai", "pune", "bangalore", "bengaluru", "hyderabad", "jaipur",
+  "lucknow", "nagpur", "ahmedabad", "chennai", "kolkata",
+];
 
 export function parseDiscoveryIntent(query: string): DiscoveryIntent {
-  const normalized = query.toLowerCase().replace(/[^a-z0-9\\s-]/g, " ").replace(/\\s+/g, " ").trim();
+  const normalized = query.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
   const sport = SPORTS.find((candidate) => normalized.includes(candidate)) ?? null;
-  const locationMatch = normalized.match(/\\b(?:in|near|around)\\s+([a-z][a-z\\s-]{1,35})/);
-  const city = locationMatch
-    ? locationMatch[1].split(/\\s+(?:for|on|this|next|at|who|with|to)\\b/)[0].trim()
-    : null;
+  const locationMatch = normalized.match(/\b(?:in|near|around)\s+([a-z][a-z\s-]{1,35})/);
+  const locationText = locationMatch
+    ? locationMatch[1].split(/\s+(?:for|on|this|next|at|who|with|to)\b/)[0].trim()
+    : "";
+  const city = KNOWN_CITIES.find((candidate) => locationText.includes(candidate)) ?? locationText;
   return { sport, city: city || null };
 }
 
